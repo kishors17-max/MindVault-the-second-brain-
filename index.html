@@ -1,0 +1,1166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b16">
+<title>MindVault — Your Second Brain</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+<canvas id="particles"></canvas>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">M</div>
+        <div>
+            <h2>MindVault</h2>
+            <span>YOUR SECOND BRAIN</span>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <span class="online-dot"></span>
+        Personal Workspace
+        <span class="arrow">⌄</span>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <button class="nav-item active" data-page="dashboard">
+        <span>◈</span> Dashboard
+    </button>
+
+    <button class="nav-item" data-page="notes">
+        <span>▤</span> All Notes
+        <span class="count" id="noteCount">0</span>
+    </button>
+
+    <button class="nav-item" data-page="graph">
+        <span>◎</span> Knowledge Graph
+    </button>
+
+    <button class="nav-item" data-page="dump">
+        <span>✧</span> Brain Dump
+    </button>
+
+    <div class="nav-label intelligence-label">INTELLIGENCE</div>
+
+    <button class="nav-item" data-page="revision">
+        <span>⟳</span> Revision Center
+    </button>
+
+    <button class="nav-item" data-page="analytics">
+        <span>▥</span> Analytics
+    </button>
+
+    <div class="sidebar-bottom">
+
+        <div class="storage-card">
+            <div class="storage-heading">
+                <span>Knowledge Storage</span>
+                <span id="storagePercent">0%</span>
+            </div>
+            <div class="storage-track">
+                <div id="storageProgress"></div>
+            </div>
+            <small>Stored locally in your browser</small>
+        </div>
+
+        <button class="nav-item" id="settingsBtn">
+            <span>⚙</span> Settings
+        </button>
+
+        <div class="profile">
+            <div class="avatar">K</div>
+            <div>
+                <strong>Knowledge Explorer</strong>
+                <small>Personal Account</small>
+            </div>
+        </div>
+
+    </div>
+
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <header class="topbar">
+        <div class="breadcrumb">
+            Workspace <span>/</span> <b id="breadcrumb">Dashboard</b>
+        </div>
+
+        <div class="top-actions">
+            <div class="status">
+                <span></span> SYSTEM ONLINE
+            </div>
+            <button class="icon-btn" id="soundBtn" title="Toggle sound">♫</button>
+            <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
+            <div class="avatar small">K</div>
+        </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page dashboard" id="dashboardPage">
+
+        <div class="welcome">
+            <div>
+                <div class="eyebrow" id="dateLabel">YOUR PERSONAL KNOWLEDGE SPACE</div>
+                <h1>Welcome back, <span>Explorer.</span></h1>
+                <p>Capture ideas, connect knowledge and grow every day.</p>
+            </div>
+
+            <div class="welcome-buttons">
+                <button class="secondary-btn" id="quickCapture">✧ Quick Capture</button>
+                <button class="primary-btn" id="createNote">+ Create Note</button>
+            </div>
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <div class="stat-head">Total Knowledge <span class="purple">▤</span></div>
+                <h2 id="totalNotes">0</h2>
+                <small>Notes in your vault</small>
+            </div>
+
+            <div class="stat">
+                <div class="stat-head">Knowledge Links <span class="blue">◎</span></div>
+                <h2 id="totalLinks">0</h2>
+                <small>Shared tag relationships</small>
+            </div>
+
+            <div class="stat">
+                <div class="stat-head">Learning Streak <span class="orange">✧</span></div>
+                <h2 id="streak">0 <small>days</small></h2>
+                <small>Keep your momentum</small>
+            </div>
+
+            <div class="stat">
+                <div class="stat-head">Knowledge Growth <span class="green">↗</span></div>
+                <h2 id="growth">0%</h2>
+                <small>Notes created this month</small>
+            </div>
+
+        </div>
+
+        <div class="dashboard-grid">
+
+            <div class="panel recent">
+                <div class="panel-title">
+                    <div>
+                        <h3>Recent Knowledge</h3>
+                        <p>Your latest captured ideas.</p>
+                    </div>
+                    <button class="text-btn" id="viewNotes">View all →</button>
+                </div>
+
+                <div id="recentNotes" class="recent-list">
+                    <div class="empty">
+                        <div>✧</div>
+                        <h3>Your knowledge journey starts here.</h3>
+                        <p>Create your first note and build your digital brain.</p>
+                        <button class="primary-btn" id="firstNote">Create your first note</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+
+                <div class="panel focus">
+                    <div class="panel-title">
+                        <div>
+                            <h3>Daily Focus</h3>
+                            <p>Make today count.</p>
+                        </div>
+                        <span class="purple">✦</span>
+                    </div>
+
+                    <div class="focus-circle">
+                        <div>
+                            <strong id="timer">00:00</strong>
+                            <small>FOCUS TIME</small>
+                        </div>
+                    </div>
+
+                    <button class="primary-btn full" id="focusBtn">▶ Start Focus</button>
+                </div>
+
+                <div class="panel quick">
+                    <div class="panel-title">
+                        <div>
+                            <h3>Quick Actions</h3>
+                            <p>What would you like to do?</p>
+                        </div>
+                    </div>
+
+                    <button class="quick-row" id="actionCreate">
+                        <span class="action-icon purple">＋</span>
+                        <span><b>Create a note</b><small>Capture new knowledge</small></span>
+                        <span class="arrow">→</span>
+                    </button>
+
+                    <button class="quick-row" id="actionDump">
+                        <span class="action-icon blue">✧</span>
+                        <span><b>Brain dump</b><small>Free your thoughts</small></span>
+                        <span class="arrow">→</span>
+                    </button>
+
+                    <button class="quick-row" id="actionGraph">
+                        <span class="action-icon green">◎</span>
+                        <span><b>Explore connections</b><small>Discover your knowledge</small></span>
+                        <span class="arrow">→</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- NOTES PAGE -->
+    <section class="page vault-page" id="notesPage" hidden>
+
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">YOUR KNOWLEDGE COLLECTION</div>
+                <h1>Knowledge <span>Vault.</span></h1>
+                <p>Every idea you save makes your digital brain smarter.</p>
+            </div>
+            <button class="primary-btn" id="vaultCreate">+ New Note</button>
+        </div>
+
+        <div class="toolbar">
+
+            <div class="search-box">
+                <span>⌕</span>
+                <input id="searchInput" placeholder="Search your knowledge..." type="search">
+                <kbd>SEARCH</kbd>
+            </div>
+
+            <select id="categoryFilter">
+                <option value="all">All Categories</option>
+                <option>Programming</option>
+                <option>College</option>
+                <option>Research</option>
+                <option>Ideas</option>
+                <option>Personal</option>
+            </select>
+
+            <select id="sortFilter">
+                <option value="newest">Recently Updated</option>
+                <option value="oldest">Oldest First</option>
+                <option value="az">Title A–Z</option>
+            </select>
+
+        </div>
+
+        <div class="vault-summary">
+            <span><b id="visibleCount">0</b> Notes</span>
+            <span id="categoryCount">0 Categories</span>
+        </div>
+
+        <div class="vault-grid" id="vaultGrid"></div>
+
+    </section>
+
+    <!-- KNOWLEDGE GRAPH -->
+    <section class="page graph-page" id="graphPage" hidden>
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">CONNECTED INTELLIGENCE</div>
+                <h1>Knowledge <span>Graph.</span></h1>
+                <p>Discover connections between your saved ideas.</p>
+            </div>
+        </div>
+        <div class="panel graph-panel">
+            <canvas id="graphCanvas"></canvas>
+            <div class="graph-info">Your connected knowledge will appear here.</div>
+        </div>
+    </section>
+
+    <!-- REVISION -->
+    <section class="page" id="revisionPage" hidden>
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">ACTIVE RECALL</div>
+                <h1>Revision <span>Center.</span></h1>
+                <p>Revisit your knowledge and strengthen your memory.</p>
+            </div>
+        </div>
+        <div class="panel simple-panel">
+            <h3>Revision workspace</h3>
+            <p>Your saved notes will be available for revision here.</p>
+            <button class="primary-btn" id="revisionNotes">Browse notes</button>
+        </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="page" id="analyticsPage" hidden>
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">YOUR KNOWLEDGE PERFORMANCE</div>
+                <h1>Knowledge <span>Analytics.</span></h1>
+                <p>Understand your learning and knowledge growth.</p>
+            </div>
+        </div>
+        <div class="stats analytics-stats">
+            <div class="stat"><div class="stat-head">Total Notes</div><h2 id="analyticsNotes">0</h2></div>
+            <div class="stat"><div class="stat-head">Categories</div><h2 id="analyticsCategories">0</h2></div>
+            <div class="stat"><div class="stat-head">Total Words</div><h2 id="analyticsWords">0</h2></div>
+            <div class="stat"><div class="stat-head">This Month</div><h2 id="analyticsMonth">0</h2></div>
+        </div>
+        <div class="panel simple-panel">
+            <h3>Knowledge distribution</h3>
+            <div id="categoryBars"></div>
+        </div>
+    </section>
+
+    <!-- BRAIN DUMP -->
+    <section class="page" id="dumpPage" hidden>
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">THOUGHT CAPTURE</div>
+                <h1>Brain <span>Dump.</span></h1>
+                <p>Write freely. Organize your ideas later.</p>
+            </div>
+        </div>
+        <div class="panel dump-panel">
+            <textarea id="dumpText" placeholder="What's on your mind? Start writing..."></textarea>
+            <button class="primary-btn" id="saveDump">Save to Knowledge Vault ✦</button>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <span>MINDVAULT © 2026</span>
+        <span>Built for curious minds. ✦</span>
+    </footer>
+
+</main>
+</div>
+
+<!-- NOTE MODAL -->
+<div class="modal-overlay" id="noteModal">
+    <div class="modal">
+
+        <div class="modal-heading">
+            <div>
+                <div class="eyebrow">KNOWLEDGE EDITOR</div>
+                <h2 id="modalTitle">Create New Note</h2>
+            </div>
+            <button class="close-btn" id="closeModal">✕</button>
+        </div>
+
+        <form id="noteForm">
+
+            <label for="noteTitle">Note Title</label>
+            <input id="noteTitle" required maxlength="120" placeholder="Give your idea a name...">
+
+            <label for="noteCategory">Category</label>
+            <select id="noteCategory">
+                <option>Programming</option>
+                <option>College</option>
+                <option>Research</option>
+                <option>Ideas</option>
+                <option>Personal</option>
+            </select>
+
+            <label for="noteTags">Tags</label>
+            <input id="noteTags" placeholder="Java, DSA, Learning">
+
+            <label>Content</label>
+
+            <div class="editor-tools">
+                <button type="button" data-cmd="bold"><b>B</b></button>
+                <button type="button" data-cmd="italic"><i>I</i></button>
+                <button type="button" data-cmd="underline"><u>U</u></button>
+                <button type="button" data-cmd="insertUnorderedList">☷</button>
+            </div>
+
+            <div id="noteContent" class="editor"
+                 contenteditable="true"
+                 data-placeholder="Start capturing your knowledge..."></div>
+
+            <div class="modal-footer">
+                <span>Saved locally in your browser.</span>
+                <button class="primary-btn" type="submit">Save Note ✦</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+"use strict";
+
+/* ==================================
+   MINDVAULT APPLICATION ENGINE
+================================== */
+
+const $ = selector => document.querySelector(selector);
+
+let notes = loadNotes();
+let editingId = null;
+let soundEnabled = true;
+let audioContext = null;
+let timerSeconds = 0;
+let timerInterval = null;
+let timerRunning = false;
+
+function loadNotes() {
+    try {
+        return JSON.parse(localStorage.getItem("mindvault_notes_v1")) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveNotes() {
+    try {
+        localStorage.setItem("mindvault_notes_v1", JSON.stringify(notes));
+        updateStorage();
+        return true;
+    } catch {
+        notify("Storage full. Export your notes before adding more.");
+        return false;
+    }
+}
+
+/* SOUND ENGINE */
+
+function playTone(frequency, duration = 0.09, volume = 0.035) {
+    if (!soundEnabled) return;
+
+    try {
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+
+        if (audioContext.state === "suspended") audioContext.resume();
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(volume, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001, audioContext.currentTime + duration
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration);
+
+    } catch (error) {
+        console.warn("Audio unavailable", error);
+    }
+}
+
+function sound(type) {
+    if (type === "click") playTone(650);
+    if (type === "success") {
+        playTone(520, .12);
+        setTimeout(() => playTone(780, .15), 100);
+    }
+    if (type === "delete") {
+        playTone(400, .12);
+        setTimeout(() => playTone(230, .16), 100);
+    }
+}
+
+/* NOTIFICATIONS */
+
+let toastTimer;
+
+function notify(message) {
+    const toast = $("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+/* NAVIGATION */
+
+const pages = {
+    dashboard: "dashboardPage",
+    notes: "notesPage",
+    graph: "graphPage",
+    dump: "dumpPage",
+    revision: "revisionPage",
+    analytics: "analyticsPage"
+};
+
+function showPage(page) {
+
+    Object.entries(pages).forEach(([key, id]) => {
+        $("#" + id).hidden = key !== page;
+    });
+
+    document.querySelectorAll(".nav-item[data-page]").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === page);
+    });
+
+    $("#breadcrumb").textContent = page.charAt(0).toUpperCase() + page.slice(1);
+
+    if (page === "notes") renderNotes();
+    if (page === "dashboard") updateDashboard();
+    if (page === "analytics") renderAnalytics();
+    if (page === "graph") renderGraph();
+
+    sound("click");
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+/* THEME */
+
+$("#themeBtn").addEventListener("click", () => {
+    document.body.classList.toggle("light-theme");
+
+    localStorage.setItem(
+        "mindvault_theme",
+        document.body.classList.contains("light-theme") ? "light" : "dark"
+    );
+
+    sound("click");
+});
+
+if (localStorage.getItem("mindvault_theme") === "light") {
+    document.body.classList.add("light-theme");
+}
+
+/* SOUND TOGGLE */
+
+$("#soundBtn").addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    $("#soundBtn").textContent = soundEnabled ? "♫" : "🔇";
+
+    if (soundEnabled) sound("success");
+    notify(soundEnabled ? "Sound enabled" : "Sound disabled");
+});
+
+document.addEventListener("click", event => {
+    if (event.target.closest("button") &&
+        !event.target.closest("#soundBtn") &&
+        !event.target.closest("#themeBtn")) {
+        sound("click");
+    }
+});
+
+/* NOTE EDITOR */
+
+function openEditor(note = null) {
+
+    editingId = note ? note.id : null;
+
+    $("#modalTitle").textContent = note ? "Edit Knowledge" : "Create New Note";
+
+    $("#noteTitle").value = note?.title || "";
+    $("#noteCategory").value = note?.category || "Programming";
+    $("#noteTags").value = note?.tags?.join(", ") || "";
+    $("#noteContent").innerHTML = note?.content || "";
+
+    $("#noteModal").classList.add("active");
+
+    setTimeout(() => $("#noteTitle").focus(), 100);
+}
+
+function closeEditor() {
+    $("#noteModal").classList.remove("active");
+    $("#noteForm").reset();
+    $("#noteContent").innerHTML = "";
+    editingId = null;
+}
+
+$("#createNote").addEventListener("click", () => openEditor());
+$("#firstNote").addEventListener("click", () => openEditor());
+$("#vaultCreate").addEventListener("click", () => openEditor());
+$("#actionCreate").addEventListener("click", () => openEditor());
+$("#closeModal").addEventListener("click", closeEditor);
+
+$("#noteModal").addEventListener("click", event => {
+    if (event.target === $("#noteModal")) closeEditor();
+});
+
+/* EDITOR FORMATTING */
+
+document.querySelectorAll("[data-cmd]").forEach(button => {
+    button.addEventListener("click", () => {
+        $("#noteContent").focus();
+        document.execCommand(button.dataset.cmd, false, null);
+    });
+});
+
+/* BASIC CONTENT SANITIZATION */
+
+function sanitizeContent(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+
+    const allowed = [
+        "P", "BR", "B", "STRONG", "I", "EM",
+        "U", "UL", "OL", "LI", "H3"
+    ];
+
+    function clean(parent) {
+        [...parent.childNodes].forEach(node => {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                clean(node);
+
+                if (!allowed.includes(node.tagName)) {
+                    node.replaceWith(...node.childNodes);
+                } else {
+                    [...node.attributes].forEach(attribute => {
+                        node.removeAttribute(attribute.name);
+                    });
+                }
+            } else if (node.nodeType !== Node.TEXT_NODE) {
+                node.remove();
+            }
+        });
+    }
+
+    clean(doc.body);
+    return doc.body.innerHTML;
+}
+
+function plainText(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return doc.body.textContent || "";
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+/* SAVE NOTES */
+
+$("#noteForm").addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const title = $("#noteTitle").value.trim();
+    const content = sanitizeContent($("#noteContent").innerHTML);
+
+    if (!title || !plainText(content).trim()) {
+        notify("Please enter a title and content.");
+        return;
+    }
+
+    const previous = notes.find(note => note.id === editingId);
+
+    const note = {
+        id: editingId || crypto.randomUUID(),
+        title,
+        category: $("#noteCategory").value,
+        tags: $("#noteTags").value.split(",")
+            .map(tag => tag.trim()).filter(Boolean).slice(0, 10),
+        content,
+        createdAt: previous?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    };
+
+    if (previous) {
+        notes = notes.map(item => item.id === editingId ? note : item);
+    } else {
+        notes.unshift(note);
+    }
+
+    if (!saveNotes()) return;
+
+    closeEditor();
+    updateDashboard();
+    renderNotes();
+    sound("success");
+    notify(previous ? "Knowledge updated!" : "Note saved successfully!");
+
+});
+
+/* RENDER NOTES */
+
+function renderNotes() {
+
+    const grid = $("#vaultGrid");
+
+    const search = $("#searchInput").value.toLowerCase().trim();
+    const category = $("#categoryFilter").value;
+    const sort = $("#sortFilter").value;
+
+    let filtered = notes.filter(note => {
+
+        const searchable = [
+            note.title,
+            plainText(note.content),
+            note.category,
+            ...(note.tags || [])
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(search) &&
+            (category === "all" || category === note.category);
+    });
+
+    if (sort === "newest") {
+        filtered.sort((a,b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    }
+
+    if (sort === "oldest") {
+        filtered.sort((a,b) => new Date(a.updatedAt) - new Date(b.updatedAt));
+    }
+
+    if (sort === "az") {
+        filtered.sort((a,b) => a.title.localeCompare(b.title));
+    }
+
+    $("#visibleCount").textContent = filtered.length;
+    $("#categoryCount").textContent =
+        new Set(notes.map(n => n.category)).size + " Categories";
+
+    if (!filtered.length) {
+        grid.innerHTML = `
+            <div class="vault-empty">
+                <div>✧</div>
+                <h3>No knowledge found</h3>
+                <p>Try another search or create a new note.</p>
+                <button class="primary-btn" id="emptyVaultCreate">+ Create Note</button>
+            </div>
+        `;
+
+        $("#emptyVaultCreate").addEventListener("click", () => openEditor());
+        return;
+    }
+
+    grid.innerHTML = filtered.map(note => {
+
+        const tags = (note.tags || []).map(tag =>
+            `<span class="note-tag">#${escapeHTML(tag)}</span>`
+        ).join("");
+
+        return `
+            <article class="note-card">
+
+                <div class="note-card-top">
+                    <span class="note-category">${escapeHTML(note.category)}</span>
+                    <span class="card-star">✧</span>
+                </div>
+
+                <h3>${escapeHTML(note.title)}</h3>
+
+                <p class="note-preview">
+                    ${escapeHTML(plainText(note.content).slice(0,140))}
+                </p>
+
+                <div class="note-tags">${tags}</div>
+
+                <div class="note-footer">
+                    <span>${new Date(note.updatedAt).toLocaleDateString()}</span>
+                    <div>
+                        <button data-edit="${escapeHTML(note.id)}">Edit</button>
+                        <button data-delete="${escapeHTML(note.id)}">Delete</button>
+                    </div>
+                </div>
+
+            </article>
+        `;
+    }).join("");
+
+    grid.querySelectorAll("[data-edit]").forEach(button => {
+        button.addEventListener("click", () => {
+            const note = notes.find(n => n.id === button.dataset.edit);
+            if (note) openEditor(note);
+        });
+    });
+
+    grid.querySelectorAll("[data-delete]").forEach(button => {
+        button.addEventListener("click", () => {
+
+            if (!confirm("Delete this note permanently?")) return;
+
+            notes = notes.filter(n => n.id !== button.dataset.delete);
+
+            if (saveNotes()) {
+                renderNotes();
+                updateDashboard();
+                sound("delete");
+                notify("Note deleted.");
+            }
+        });
+    });
+
+    updateDashboard();
+}
+
+$("#searchInput").addEventListener("input", renderNotes);
+$("#categoryFilter").addEventListener("change", renderNotes);
+$("#sortFilter").addEventListener("change", renderNotes);
+
+$("#viewNotes").addEventListener("click", () => showPage("notes"));
+
+/* DASHBOARD */
+
+function updateDashboard() {
+
+    $("#totalNotes").textContent = notes.length;
+    $("#noteCount").textContent = notes.length;
+
+    const month = new Date().getMonth();
+    const year = new Date().getFullYear();
+
+    const monthly = notes.filter(note => {
+        const date = new Date(note.createdAt);
+        return date.getMonth() === month && date.getFullYear() === year;
+    });
+
+    $("#growth").textContent = notes.length
+        ? Math.round(monthly.length / notes.length * 100) + "%"
+        : "0%";
+
+    $("#totalLinks").textContent = countLinks();
+
+    $("#streak").innerHTML = "0 <small>days</small>";
+
+    $("#recentNotes").innerHTML = notes.length
+        ? notes.slice(0,4).map(note => `
+            <div class="recent-row">
+                <div class="recent-icon">✧</div>
+                <div>
+                    <b>${escapeHTML(note.title)}</b>
+                    <small>${escapeHTML(note.category)}</small>
+                </div>
+                <span>${new Date(note.updatedAt).toLocaleDateString()}</span>
+            </div>
+        `).join("")
+        : `
+            <div class="empty">
+                <div>✧</div>
+                <h3>Your knowledge journey starts here.</h3>
+                <p>Create your first note and build your digital brain.</p>
+                <button class="primary-btn" id="emptyDashboardCreate">Create your first note</button>
+            </div>
+        `;
+
+    const emptyButton = $("#emptyDashboardCreate");
+    if (emptyButton) emptyButton.addEventListener("click", () => openEditor());
+
+    updateStorage();
+}
+
+/* KNOWLEDGE RELATIONSHIPS */
+
+function countLinks() {
+    let links = 0;
+
+    for (let i = 0; i < notes.length; i++) {
+        for (let j = i + 1; j < notes.length; j++) {
+            const shared = (notes[i].tags || []).filter(tag =>
+                (notes[j].tags || []).some(other =>
+                    other.toLowerCase() === tag.toLowerCase()
+                )
+            );
+
+            if (shared.length) links++;
+        }
+    }
+
+    return links;
+}
+
+/* STORAGE INDICATOR */
+
+function updateStorage() {
+    const size = new Blob([JSON.stringify(notes)]).size;
+    const percent = Math.min(100, size / (5 * 1024 * 1024) * 100);
+
+    $("#storagePercent").textContent = percent.toFixed(1) + "%";
+    $("#storageProgress").style.width = percent + "%";
+}
+
+/* ANALYTICS */
+
+function renderAnalytics() {
+
+    const categories = {};
+
+    notes.forEach(note => {
+        categories[note.category] = (categories[note.category] || 0) + 1;
+    });
+
+    const words = notes.reduce((sum,note) =>
+        sum + plainText(note.content).trim().split(/\s+/).filter(Boolean).length, 0
+    );
+
+    const monthly = notes.filter(note => {
+        const date = new Date(note.createdAt);
+        return date.getMonth() === new Date().getMonth() &&
+               date.getFullYear() === new Date().getFullYear();
+    }).length;
+
+    $("#analyticsNotes").textContent = notes.length;
+    $("#analyticsCategories").textContent = Object.keys(categories).length;
+    $("#analyticsWords").textContent = words;
+    $("#analyticsMonth").textContent = monthly;
+
+    const max = Math.max(1, ...Object.values(categories));
+
+    $("#categoryBars").innerHTML = Object.entries(categories).map(([name,count]) => `
+        <div class="bar-row">
+            <span>${escapeHTML(name)}</span>
+            <div class="bar-track">
+                <div style="width:${count/max*100}%"></div>
+            </div>
+            <b>${count}</b>
+        </div>
+    `).join("") || "<p>No analytics available yet.</p>";
+}
+
+/* GRAPH */
+
+function renderGraph() {
+
+    const canvas = $("#graphCanvas");
+    const panel = canvas.parentElement;
+
+    const width = panel.clientWidth;
+    const height = 430;
+
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = "100%";
+    canvas.style.height = height + "px";
+
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr,dpr);
+    ctx.clearRect(0,0,width,height);
+
+    const nodes = notes.map((note,index) => ({
+        ...note,
+        x: width/2 + Math.cos(index*2*Math.PI/Math.max(1,notes.length))*Math.min(width*.34,220),
+        y: height/2 + Math.sin(index*2*Math.PI/Math.max(1,notes.length))*145
+    }));
+
+    nodes.forEach((node,i) => {
+        nodes.slice(i+1).forEach(other => {
+
+            const shared = (node.tags || []).some(tag =>
+                (other.tags || []).some(t => t.toLowerCase() === tag.toLowerCase())
+            );
+
+            if (!shared) return;
+
+            ctx.beginPath();
+            ctx.moveTo(node.x,node.y);
+            ctx.lineTo(other.x,other.y);
+            ctx.strokeStyle = "rgba(151,115,255,.5)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        });
+    });
+
+    nodes.forEach(node => {
+
+        ctx.beginPath();
+        ctx.arc(node.x,node.y,7,0,Math.PI*2);
+        ctx.fillStyle = "#9877ff";
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = "#9877ff";
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--text");
+        ctx.font = "11px Inter";
+        ctx.textAlign = "center";
+        ctx.fillText(node.title.slice(0,20),node.x,node.y+24);
+    });
+
+    $(".graph-info").textContent = nodes.length
+        ? `${nodes.length} knowledge nodes · ${countLinks()} connections`
+        : "Create notes to start building your knowledge graph.";
+}
+
+/* BRAIN DUMP */
+
+$("#quickCapture").addEventListener("click", () => showPage("dump"));
+$("#actionDump").addEventListener("click", () => showPage("dump"));
+
+$("#saveDump").addEventListener("click", () => {
+
+    const content = $("#dumpText").value.trim();
+
+    if (!content) {
+        notify("Write something first.");
+        return;
+    }
+
+    notes.unshift({
+        id: crypto.randomUUID(),
+        title: "Brain Dump — " + new Date().toLocaleDateString(),
+        category: "Ideas",
+        tags: ["Brain Dump"],
+        content: escapeHTML(content).replace(/\n/g,"<br>"),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+    });
+
+    if (saveNotes()) {
+        $("#dumpText").value = "";
+        updateDashboard();
+        sound("success");
+        notify("Brain dump saved!");
+    }
+});
+
+/* FOCUS TIMER */
+
+$("#focusBtn").addEventListener("click", () => {
+
+    if (!timerRunning) {
+
+        timerRunning = true;
+        $("#focusBtn").textContent = "Ⅱ Pause Focus";
+
+        timerInterval = setInterval(() => {
+            timerSeconds++;
+
+            $("#timer").textContent =
+                String(Math.floor(timerSeconds/60)).padStart(2,"0") + ":" +
+                String(timerSeconds%60).padStart(2,"0");
+
+        },1000);
+
+        sound("success");
+        notify("Focus session started!");
+
+    } else {
+
+        timerRunning = false;
+        clearInterval(timerInterval);
+        $("#focusBtn").textContent = "▶ Resume Focus";
+        notify("Focus session paused.");
+
+    }
+});
+
+/* REVISION */
+
+$("#revisionNotes").addEventListener("click", () => showPage("notes"));
+
+/* SETTINGS */
+
+$("#settingsBtn").addEventListener("click", () => {
+    notify("Theme and sound controls are available in the top bar.");
+});
+
+/* DATE */
+
+$("#dateLabel").textContent = new Date().toLocaleDateString("en-US", {
+    weekday:"long",
+    month:"long",
+    day:"numeric",
+    year:"numeric"
+}).toUpperCase();
+
+/* PARTICLE BACKGROUND */
+
+const particleCanvas = $("#particles");
+const pctx = particleCanvas.getContext("2d");
+let particles = [];
+
+function resizeParticles() {
+    const dpr = window.devicePixelRatio || 1;
+    particleCanvas.width = innerWidth*dpr;
+    particleCanvas.height = innerHeight*dpr;
+    particleCanvas.style.width = innerWidth+"px";
+    particleCanvas.style.height = innerHeight+"px";
+    pctx.setTransform(dpr,0,0,dpr,0,0);
+
+    particles = Array.from({length:45},()=>({
+        x:Math.random()*innerWidth,
+        y:Math.random()*innerHeight,
+        vx:(Math.random()-.5)*.3,
+        vy:(Math.random()-.5)*.3,
+        r:Math.random()*1.8+.5
+    }));
+}
+
+function animateParticles() {
+
+    pctx.clearRect(0,0,innerWidth,innerHeight);
+
+    particles.forEach((p,i) => {
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x<0 || p.x>innerWidth) p.vx *= -1;
+        if (p.y<0 || p.y>innerHeight) p.vy *= -1;
+
+        pctx.beginPath();
+        pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        pctx.fillStyle="rgba(151,119,255,.55)";
+        pctx.fill();
+
+        particles.slice(i+1).forEach(q => {
+
+            const distance=Math.hypot(p.x-q.x,p.y-q.y);
+
+            if (distance<115) {
+                pctx.beginPath();
+                pctx.moveTo(p.x,p.y);
+                pctx.lineTo(q.x,q.y);
+                pctx.strokeStyle=`rgba(130,110,255,${.12*(1-distance/115)})`;
+                pctx.stroke();
+            }
+        });
+    });
+
+    requestAnimationFrame(animateParticles);
+}
+
+resizeParticles();
+animateParticles();
+
+window.addEventListener("resize", () => {
+    resizeParticles();
+    if (!$("#graphPage").hidden) renderGraph();
+});
+
+/* START APPLICATION */
+
+updateDashboard();
+renderNotes();
+updateAnalyticsOnStart();
+
+function updateAnalyticsOnStart() {
+    renderAnalytics();
+}
+
+console.log("MindVault initialized successfully.");
+</script>
+
+</body>
+</html>
