@@ -7,6 +7,121 @@
 <meta name="theme-color" content="#080b16">
 <title>MindVault — Your Second Brain</title>
 <link rel="stylesheet" href="css/style.css">
+<style>
+.document-upload-panel, .document-list-panel, .document-preview-panel {
+    padding: 24px;
+    margin-bottom: 20px;
+}
+.document-upload-copy h3, .document-list-heading h3 {
+    margin: 0 0 7px;
+}
+.document-upload-copy p, .document-list-heading p {
+    margin: 0;
+    opacity: .72;
+}
+.document-dropzone {
+    margin-top: 20px;
+    min-height: 190px;
+    border: 1.5px dashed rgba(151,119,255,.55);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(151,119,255,.045);
+    transition: .2s ease;
+}
+.document-dropzone.drag-over {
+    border-color: #9877ff;
+    background: rgba(151,119,255,.13);
+    transform: translateY(-2px);
+}
+.document-upload-icon {
+    font-size: 30px;
+    color: #9877ff;
+}
+.document-dropzone small, .document-status {
+    opacity: .7;
+}
+.document-choose-btn {
+    display: inline-block;
+    margin-top: 4px;
+}
+.document-status {
+    min-height: 20px;
+    margin: 14px 0 0;
+}
+.document-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+.document-search-box {
+    margin-bottom: 16px;
+}
+.document-list {
+    display: grid;
+    gap: 10px;
+}
+.document-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px;
+    border: 1px solid rgba(150,150,180,.16);
+    border-radius: 12px;
+}
+.document-row-main {
+    min-width: 0;
+}
+.document-row-main strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+.document-row-main small {
+    display: block;
+    margin-top: 5px;
+    opacity: .65;
+}
+.document-row-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.document-row-actions button, .document-list-heading button {
+    cursor: pointer;
+}
+.document-preview-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 460px;
+    overflow: auto;
+    padding: 16px;
+    border-radius: 10px;
+    background: rgba(0,0,0,.16);
+    font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.document-empty {
+    padding: 24px;
+    text-align: center;
+    opacity: .72;
+}
+@media (max-width: 640px) {
+    .document-row, .document-list-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .document-row-actions {
+        width: 100%;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -43,6 +158,11 @@
     <button class="nav-item" data-page="notes">
         <span>▤</span> All Notes
         <span class="count" id="noteCount">0</span>
+    </button>
+
+    <button class="nav-item" data-page="documents">
+        <span>📁</span> Document Vault
+        <span class="count" id="documentCount">0</span>
     </button>
 
     <button class="nav-item" data-page="graph">
@@ -274,6 +394,65 @@
 
     </section>
 
+    <!-- DOCUMENT VAULT -->
+    <section class="page document-page" id="documentsPage" hidden>
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">YOUR FILE KNOWLEDGE</div>
+                <h1>Document <span>Vault.</span></h1>
+                <p>Upload documents, extract their text and make your knowledge searchable.</p>
+            </div>
+        </div>
+
+        <div class="panel document-upload-panel">
+            <div class="document-upload-copy">
+                <h3>Import your knowledge</h3>
+                <p>Supported formats: PDF, DOCX, ODT, TXT, JPG, JPEG and PNG. Maximum file size: 20 MB.</p>
+            </div>
+            <label class="document-dropzone" id="documentDropzone" for="documentFile">
+                <span class="document-upload-icon">⇧</span>
+                <strong>Choose a file or drag it here</strong>
+                <small>Your file will be uploaded to your MindVault backend.</small>
+                <span class="primary-btn document-choose-btn">Choose file</span>
+            </label>
+            <input id="documentFile" type="file"
+                   accept=".pdf,.docx,.odt,.txt,.jpg,.jpeg,.png"
+                   hidden>
+            <p class="document-status" id="documentStatus" role="status" aria-live="polite">
+                No file selected.
+            </p>
+        </div>
+
+        <div class="panel document-list-panel">
+            <div class="document-list-heading">
+                <div>
+                    <h3>Your documents</h3>
+                    <p id="documentSummary">Loading documents…</p>
+                </div>
+                <button class="secondary-btn" id="refreshDocuments" type="button">↻ Refresh</button>
+            </div>
+            <div class="search-box document-search-box">
+                <span>⌕</span>
+                <input id="documentSearch" type="search" placeholder="Search document names...">
+                <kbd>SEARCH</kbd>
+            </div>
+            <div id="documentList" class="document-list">
+                <div class="empty"><h3>Loading your documents…</h3></div>
+            </div>
+        </div>
+
+        <div class="panel document-preview-panel" id="documentPreviewPanel" hidden>
+            <div class="document-list-heading">
+                <div>
+                    <h3 id="documentPreviewTitle">Document preview</h3>
+                    <p>Extracted text from your uploaded file</p>
+                </div>
+                <button class="secondary-btn" id="closeDocumentPreview" type="button">Close</button>
+            </div>
+            <pre id="documentPreviewText" class="document-preview-text"></pre>
+        </div>
+    </section>
+
     <!-- KNOWLEDGE GRAPH -->
     <section class="page graph-page" id="graphPage" hidden>
         <div class="page-heading">
@@ -501,6 +680,7 @@ function notify(message) {
 const pages = {
     dashboard: "dashboardPage",
     notes: "notesPage",
+    documents: "documentsPage",
     graph: "graphPage",
     dump: "dumpPage",
     revision: "revisionPage",
@@ -517,9 +697,19 @@ function showPage(page) {
         button.classList.toggle("active", button.dataset.page === page);
     });
 
-    $("#breadcrumb").textContent = page.charAt(0).toUpperCase() + page.slice(1);
+    const pageTitles = {
+        dashboard: "Dashboard",
+        notes: "All Notes",
+        documents: "Document Vault",
+        graph: "Knowledge Graph",
+        dump: "Brain Dump",
+        revision: "Revision Center",
+        analytics: "Analytics"
+    };
+    $("#breadcrumb").textContent = pageTitles[page] || page;
 
     if (page === "notes") renderNotes();
+    if (page === "documents") loadDocuments();
     if (page === "dashboard") updateDashboard();
     if (page === "analytics") renderAnalytics();
     if (page === "graph") renderGraph();
@@ -818,6 +1008,174 @@ $("#categoryFilter").addEventListener("change", renderNotes);
 $("#sortFilter").addEventListener("change", renderNotes);
 
 $("#viewNotes").addEventListener("click", () => showPage("notes"));
+
+/* DOCUMENT VAULT */
+const DOCUMENT_API = "/api";
+let cachedDocuments = [];
+
+function setDocumentStatus(message, isError = false) {
+    const status = $("#documentStatus");
+    status.textContent = message;
+    status.style.color = isError ? "#ff8585" : "";
+}
+
+function formatDocumentDate(value) {
+    if (!value) return "Date unavailable";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString();
+}
+
+async function loadDocuments() {
+    const list = $("#documentList");
+    const summary = $("#documentSummary");
+    list.innerHTML = '<div class="document-empty">Loading documents…</div>';
+
+    try {
+        const response = await fetch(`${DOCUMENT_API}/documents`);
+        if (!response.ok) throw new Error(`Server returned ${response.status}`);
+
+        const data = await response.json();
+        cachedDocuments = Array.isArray(data) ? data : (data.documents || []);
+        $("#documentCount").textContent = cachedDocuments.length;
+        summary.textContent = `${cachedDocuments.length} document${cachedDocuments.length === 1 ? "" : "s"} stored`;
+        renderDocumentList();
+    } catch (error) {
+        list.innerHTML = '<div class="document-empty">Could not load documents. Check that the MindVault backend is running.</div>';
+        summary.textContent = "Unable to connect to the backend";
+        console.error("Document list error:", error);
+    }
+}
+
+function renderDocumentList() {
+    const list = $("#documentList");
+    const search = $("#documentSearch").value.trim().toLowerCase();
+    const filtered = cachedDocuments.filter(doc =>
+        String(doc.original_name || doc.filename || doc.name || "")
+            .toLowerCase().includes(search)
+    );
+
+    if (!filtered.length) {
+        list.innerHTML = `<div class="document-empty">${
+            cachedDocuments.length
+                ? "No documents match your search."
+                : "No documents uploaded yet. Choose a file above to get started."
+        }</div>`;
+        return;
+    }
+
+    list.innerHTML = filtered.map(doc => {
+        const id = String(doc.id || doc.document_id || "");
+        const name = doc.original_name || doc.filename || doc.name || "Untitled document";
+        const extension = doc.extension || name.split(".").pop().toUpperCase();
+        const date = formatDocumentDate(doc.uploaded_at || doc.created_at);
+        return `
+            <article class="document-row">
+                <div class="document-row-main">
+                    <strong>${escapeHTML(name)}</strong>
+                    <small>${escapeHTML(String(extension).toUpperCase())} · ${escapeHTML(date)}</small>
+                </div>
+                <div class="document-row-actions">
+                    <button class="secondary-btn" type="button" data-open-document="${escapeHTML(id)}">View text</button>
+                </div>
+            </article>`;
+    }).join("");
+
+    list.querySelectorAll("[data-open-document]").forEach(button => {
+        button.addEventListener("click", () => openDocument(button.dataset.openDocument));
+    });
+}
+
+async function uploadDocument(file) {
+    if (!file) return;
+
+    const allowed = /\.(pdf|docx|odt|txt|jpg|jpeg|png)$/i;
+    if (!allowed.test(file.name)) {
+        setDocumentStatus("Unsupported file type. Choose PDF, DOCX, ODT, TXT, JPG or PNG.", true);
+        return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+        setDocumentStatus("File is larger than the 20 MB limit.", true);
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    setDocumentStatus(`Uploading and extracting text from ${file.name}…`);
+
+    try {
+        const response = await fetch(`${DOCUMENT_API}/upload`, {
+            method: "POST",
+            body: formData
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(result.error || result.message || `Upload failed (${response.status})`);
+        }
+
+        setDocumentStatus(`${file.name} uploaded successfully. Text extraction completed.`);
+        sound("success");
+        await loadDocuments();
+
+        if (result.id || result.document_id) {
+            await openDocument(result.id || result.document_id);
+        }
+    } catch (error) {
+        setDocumentStatus(error.message || "Upload failed. Check the backend and try again.", true);
+        console.error("Document upload error:", error);
+    } finally {
+        $("#documentFile").value = "";
+    }
+}
+
+async function openDocument(id) {
+    if (!id) {
+        notify("This document has no available ID.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${DOCUMENT_API}/documents/${encodeURIComponent(id)}`);
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || result.message || "Could not open document.");
+
+        const documentName = result.original_name || result.filename || "Document preview";
+        const extractedText = result.extracted_text || result.text || "";
+        $("#documentPreviewTitle").textContent = documentName;
+        $("#documentPreviewText").textContent = extractedText || "No text was extracted from this document.";
+        $("#documentPreviewPanel").hidden = false;
+        $("#documentPreviewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+        notify(error.message || "Could not open document.");
+        console.error("Document preview error:", error);
+    }
+}
+
+$("#documentFile").addEventListener("change", event => {
+    uploadDocument(event.target.files[0]);
+});
+$("#documentSearch").addEventListener("input", renderDocumentList);
+$("#refreshDocuments").addEventListener("click", loadDocuments);
+$("#closeDocumentPreview").addEventListener("click", () => {
+    $("#documentPreviewPanel").hidden = true;
+});
+
+const documentDropzone = $("#documentDropzone");
+["dragenter", "dragover"].forEach(eventName => {
+    documentDropzone.addEventListener(eventName, event => {
+        event.preventDefault();
+        documentDropzone.classList.add("drag-over");
+    });
+});
+["dragleave", "drop"].forEach(eventName => {
+    documentDropzone.addEventListener(eventName, event => {
+        event.preventDefault();
+        documentDropzone.classList.remove("drag-over");
+    });
+});
+documentDropzone.addEventListener("drop", event => {
+    const file = event.dataTransfer.files[0];
+    uploadDocument(file);
+});
 
 /* DASHBOARD */
 
