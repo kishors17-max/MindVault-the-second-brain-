@@ -1,0 +1,7 @@
+backend/venv/
+backend/uploads/
+backend/extracted/
+backend/database/
+__pycache__/
+*.pyc
+.env
